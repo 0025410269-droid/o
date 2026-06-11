@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunny English - Luyện Phát Âm Pastel</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+        body { font-family: 'Fredoka', sans-serif; }
+        /* Tùy chỉnh thanh cuộn cho dễ thương */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #FEFCE8; }
+        ::-webkit-scrollbar-thumb { background: #FEF08A; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#FEFCE8] min-h-screen text-[#71717a] flex flex-col justify-between selection:bg-[#FEF08A]">
+
+    <header class="bg-[#FEF08A] border-b-4 border-[#FDE047] py-4 px-6 sticky top-0 z-50 rounded-b-2xl shadow-xs">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-[#854d0e] flex items-center gap-2">
+                <i class="fa-solid fa-cloud-sun text-amber-500 animate-bounce"></i> Sunny English 🌻
+            </h1>
+            <div class="bg-white/80 text-[#854d0e] font-bold px-4 py-1.5 rounded-full text-sm border-2 border-[#FDE047]">
+                Điểm trung bình: <span id="avg-score">0</span>% ✨
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full grid md:grid-cols-3 gap-6">
+        
+        <div class="bg-white p-4 rounded-3xl border-4 border-[#FEF08A] flex flex-col h-[600px] shadow-sm">
+            <h2 class="font-bold text-[#854d0e] text-lg mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-star text-amber-400"></i> Danh sách bài luyện
+            </h2>
+            <div class="overflow-y-auto flex-1 space-y-3 pr-1" id="playlist">
+                </div>
+        </div>
+
+        <div class="md:col-span-2 bg-white rounded-3xl border-4 border-[#FEF08A] overflow-hidden flex flex-col justify-between min-h-[600px] shadow-sm">
+            
+            <div class="relative h-48 bg-[#FEF9C3] overflow-hidden">
+                <img id="illustration-img" src="" alt="Illustration" class="w-full h-full object-cover transition-all duration-500">
+                <div class="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent flex items-end p-4">
+                    <span id="part-badge" class="px-3 py-1 text-xs font-bold uppercase rounded-full bg-[#FEF08A] text-[#854d0e] border border-[#FDE047]">PART</span>
+                </div>
+                <div id="img-loader" class="absolute inset-0 flex items-center justify-center bg-[#FEF9C3] text-[#854d0e] text-sm gap-2">
+                    <i class="fa-solid fa-paw animate-spin text-lg"></i> Đang tìm ảnh xinh...
+                </div>
+            </div>
+
+            <div class="p-6 text-center flex-1 flex flex-col justify-center items-center space-y-4">
+                <h3 id="target-sentence" class="text-xl md:text-2xl font-bold text-[#3f3f46] px-4 leading-relaxed">
+                    Loading...
+                </h3>
+                <p id="translation" class="text-amber-700/80 font-medium text-sm md:text-base bg-[#FEFCE8] px-4 py-1.5 rounded-xl border border-[#FEF08A]"></p>
+                
+                <button onclick="speakTarget()" class="inline-flex items-center gap-2 bg-[#FEF9C3] hover:bg-[#FEF08A] text-[#854d0e] px-5 py-2 rounded-2xl text-xs font-bold transition-all border-2 border-[#FDE047] cursor-pointer shadow-xs active:scale-95">
+                    <i class="fa-solid fa-volume-high text-sm"></i> NGHE PHÁT ÂM MẪU (US)
+                </button>
+            </div>
+
+            <div class="p-6 border-t-4 border-[#FEF08A] bg-[#FEFCE8]/30 space-y-4">
+                
+                <div id="result-box" class="hidden p-4 rounded-2xl text-center border-2 transition-all">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Máy nghe được giọng bạn là:</p>
+                    <p id="user-transcript" class="text-md font-bold mb-2 italic text-slate-700"></p>
+                    <div class="flex items-center justify-center gap-4">
+                        <div id="score-badge" class="text-4xl font-extrabold">0%</div>
+                        <div id="feedback-text" class="text-sm font-bold"></div>
+                    </div>
+                </div>
+
+                <div id="audio-playback-zone" class="hidden flex items-center justify-center gap-2 bg-white p-2 rounded-xl border border-[#FEF08A] w-fit mx-auto">
+                    <span class="text-xs font-bold text-amber-800">🎙️ Nghe lại giọng bạn vừa đọc:</span>
+                    <audio id="audio-playback" controls class="h-8 max-w-xs"></audio>
+                </div>
+
+                <div class="flex items-center justify-between gap-4">
+                    <button onclick="prevSentence()" class="p-3 rounded-2xl border-2 border-[#FDE047] bg-white hover:bg-[#FEF9C3] transition active:scale-95 text-[#854d0e] cursor-pointer">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+
+                    <button id="record-btn" onclick="toggleListening()" class="flex-1 bg-[#FDE047] hover:bg-[#FACC15] text-[#854d0e] font-bold py-4 px-6 rounded-2xl shadow-md flex items-center justify-center gap-3 transition-all border-b-4 border-[#EAB308] cursor-pointer active:scale-98">
+                        <i id="mic-icon" class="fa-solid fa-microphone text-lg"></i>
+                        <span id="btn-text">Bấm vào đây và bắt đầu nói 🐻</span>
+                    </button>
+
+                    <button onclick="nextSentence()" class="p-3 rounded-2xl border-2 border-[#FDE047] bg-white hover:bg-[#FEF9C3] transition active:scale-95 text-[#854d0e] cursor-pointer">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-[#FEF08A] text-[#854d0e]/60 text-center py-3 text-xs font-bold border-t-2 border-[#FDE047]">
+        <p>🌻 Chúc bạn học tiếng Anh thật vui vẻ mỗi ngày! 🌻</p>
+    </footer>
+
+    <script>
+        // Kho từ vựng và câu mẫu theo yêu cầu chính xác của đề bài
+        const sentences = [
+            // PART 1: VOCABULARY
+            { part: "Part 1: Vocabulary", text: "Carbon footprint", trans: "/ˌkɑːr.bən ˈfʊt.prɪnt/ (n.phr): Khí thải carbon", keyword: "carbon" },
+            { part: "Part 1: Vocabulary", text: "Appliance", trans: "/əˈplaɪ.əns/ (n): Thiết bị, dụng cụ", keyword: "appliance" },
+            { part: "Part 1: Vocabulary", text: "Eco-friendly", trans: "/ˈiː.kəʊˌfrend.li/ (adj): Thân thiện với môi trường", keyword: "eco" },
+            { part: "Part 1: Vocabulary", text: "Adopt", trans: "/əˈdɒpt/ (v): Áp dụng, nhận nuôi", keyword: "adopt" },
+            { part: "Part 1: Vocabulary", text: "Public transport", trans: "/ˌpʌb.lɪk ˈtræn.spɔːt/ (n.phr): Phương tiện công cộng", keyword: "bus" },
+            { part: "Part 1: Vocabulary", text: "Organic", trans: "/ɔːˈɡæn.ɪk/ (adj): Hữu cơ", keyword: "vegetables" },
+            { part: "Part 1: Vocabulary", text: "Litter", trans: "/ˈlɪt.ər/ (n): Rác thải", keyword: "litter" },
+            
+            // PART 2: SENTENCES
+            { part: "Part 2: Sentences", text: "My family is trying to reduce our carbon footprint by doing the laundry only once a week instead of every day.", trans: "Gia đình tôi đang cố gắng giảm lượng khí thải carbon bằng cách chỉ giặt quần áo một lần một tuần thay vì mỗi ngày.", keyword: "laundry" },
+            { part: "Part 2: Sentences", text: "Turning off every household appliance when not in use is an important responsibility shared by all family members.", trans: "Tắt mọi thiết bị gia dụng khi không sử dụng là trách nhiệm quan trọng được chia sẻ bởi tất cả các thành viên trong gia đình.", keyword: "switch-off" },
+            { part: "Part 2: Sentences", text: "My parents always buy groceries with reusable cloth bags to maintain an eco-friendly lifestyle.", trans: "Bố mẹ tôi luôn mua thực phẩm bằng túi vải tái sử dụng để duy trì lối sống thân thiện với môi trường.", keyword: "cloth-bag" },
+            { part: "Part 2: Sentences", text: "Our family adopts a new green routine where we minimize waste during our daily cooking and cleaning.", trans: "Gia đình chúng tôi áp dụng một quy trình xanh mới nhằm giảm thiểu rác thải trong quá trình nấu nướng và dọn dẹp hàng ngày.", keyword: "cooking" },
+            { part: "Part 2: Sentences", text: "Today, the breadwinner of our family is taking public transport to his office instead of using his personal car.", trans: "Hôm nay, trụ cột của gia đình chúng tôi đang đi phương tiện công cộng đến văn phòng thay vì sử dụng xe hơi cá nhân.", keyword: "subway" },
+            { part: "Part 2: Sentences", text: "My grandmother usually shops for groceries early in the morning to buy the freshest organic vegetables.", trans: "Bà tôi thường đi mua thực phẩm từ sáng sớm để mua được những loại rau hữu cơ tươi ngon nhất.", keyword: "market" },
+            { part: "Part 2: Sentences", text: "It is my brother’s daily routine to collect all household litter and put out the rubbish every evening.", trans: "Công việc hàng ngày của anh trai tôi là thu gom toàn bộ rác thải trong nhà và đổ rác vào mỗi buổi tối.", keyword: "rubbish" },
+            { part: "Part 2: Sentences", text: "My mother is busy cooking dinner now. I will help her with the washing-up.", trans: "Mẹ tôi đang bận nấu bữa tối lúc này. Tôi sẽ giúp mẹ rửa chén bát.", keyword: "washing-up" },
+            { part: "Part 2: Sentences", text: "I will do the laundry and take out the rubbish tonight. I promise!", trans: "Tôi sẽ giặt quần áo và đi đổ rác tối nay. Tôi hứa đấy!", keyword: "laundry" },
+            { part: "Part 2: Sentences", text: "Tomorrow, my family is going to do the heavy lifting and clean the house together.", trans: "Ngày mai, gia đình tôi sẽ cùng nhau mang vác nặng và dọn dẹp nhà cửa.", keyword: "clean-house" },
+            { part: "Part 2: Sentences", text: "We are going to visit our grandparents this weekend. We already bought the bus tickets.", trans: "Chúng tôi định đi thăm ông bà vào cuối tuần này. Chúng tôi đã mua vé xe buýt rồi.", keyword: "grandparents" },
+            { part: "Part 2: Sentences", text: "In my family, the household chores are equally divided among all members.", trans: "Trong gia đình tôi, công việc nhà được chia đều cho tất cả các thành viên.", keyword: "family" },
+            { part: "Part 2: Sentences", text: "A lot of important life skills will be learned by children when they do housework.", trans: "Rất nhiều kỹ năng sống quan trọng sẽ được trẻ học hỏi khi chúng làm việc nhà.", keyword: "kids" }
+        ];
+
+        let currentIndex = 0;
+        let totalScore = 0;
+        let completedCount = 0;
+        let isListening = false;
+        
+        let recognition;
+        let mediaRecorder;
+        let audioChunks = [];
+
+        // 1. Cấu hình Nhận diện giọng nói của Google (Speech Recognition)
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-US'; // Chuẩn tiếng Anh - Mỹ
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isListening = true;
+                document.getElementById('mic-icon').className = "fa-solid fa-face-smile-wink text-lg animate-spin";
+                document.getElementById('btn-text').innerText = "Đang lắng nghe... Hãy đọc to nhé! ⭐";
+                document.getElementById('record-btn').className = "flex-1 bg-rose-300 text-white font-bold py-4 px-6 rounded-2xl shadow-md flex items-center justify-center gap-3 border-b-4 border-rose-400 cursor-pointer";
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                document.getElementById('mic-icon').className = "fa-solid fa-microphone text-lg";
+                document.getElementById('btn-text').innerText = "Bấm vào đây và bắt đầu nói 🐻";
+                document.getElementById('record-btn').className = "flex-1 bg-[#FDE047] hover:bg-[#FACC15] text-[#854d0e] font-bold py-4 px-6 rounded-2xl shadow-md flex items-center justify-center gap-3 border-b-4 border-[#EAB308] cursor-pointer";
+                
+                // Dừng ghi âm phần cứng cùng lúc khi AI ngừng nhận diện
+                if (mediaRecorder && mediaRecorder.state === "recording") {
+                    mediaRecorder.stop();
+                }
+            };
+
+            recognition.onresult = (event) => {
+                const userText = event.results[0][0].transcript;
+                evaluatePronunciation(userText);
+            };
+        } else {
+            alert("Trình duyệt không hỗ trợ Web Speech API. Hãy mở ứng dụng bằng Google Chrome bạn nhé!");
+        }
+
+        // 2. Thiết lập cấu hình MediaRecorder để lưu file âm thanh giọng người học
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                mediaRecorder = new MediaRecorder(stream);
+                
+                mediaRecorder.ondataavailable = event => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    const audioPlayback = document.getElementById('audio-playback');
+                    
+                    audioPlayback.src = audioUrl;
+                    document.getElementById('audio-playback-zone').classList.remove('hidden');
+                };
+            }).catch(err => console.log("Không lấy được quyền ghi âm: ", err));
+        }
+
+        // 3. Hàm kích hoạt/ngắt thiết bị thu âm
+        function toggleListening() {
+            if (isListening) {
+                recognition.stop();
+            } else {
+                audioChunks = []; // Làm trống bộ nhớ ghi âm cũ
+                document.getElementById('audio-playback-zone').classList.add('hidden');
+                
+                recognition.start();
+                if(mediaRecorder) mediaRecorder.start();
+            }
+        }
+
+        // 4. Hàm phát âm mẫu giọng Mỹ (Text-to-Speech)
+        function speakTarget() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(sentences[currentIndex].text);
+                utterance.lang = 'en-US';
+                
+                const voices = window.speechSynthesis.getVoices();
+                const usVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Google'));
+                if (usVoice) utterance.voice = usVoice;
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // 5. Thuật toán chấm điểm chuẩn hóa chuỗi ký tự
+        function calculateSimilarity(str1, str2) {
+            const clean = (s) => s.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g,"").trim();
+            const s1 = clean(str1);
+            const s2 = clean(str2);
+            if (s1 === s2) return 100;
+
+            const w1 = s1.split(/\s+/);
+            const w2 = s2.split(/\s+/);
+            let match = 0;
+            w1.forEach(word => { if (w2.includes(word)) match++; });
+            return Math.round((match / Math.max(w1.length, w2.length)) * 100);
+        }
+
+        // 6. Đánh giá phát âm và đổi màu giao diện cute
+        function evaluatePronunciation(userText) {
+            const targetText = sentences[currentIndex].text;
+            const score = calculateSimilarity(targetText, userText);
+
+            const resultBox = document.getElementById('result-box');
+            const userTranscript = document.getElementById('user-transcript');
+            const scoreBadge = document.getElementById('score-badge');
+            const feedbackText = document.getElementById('feedback-text');
+
+            resultBox.classList.remove('hidden');
+            userTranscript.innerText = `"${userText}"`;
+            scoreBadge.innerText = `${score}%`;
+
+            if (score >= 80) {
+                resultBox.className = "p-4 rounded-2xl text-center bg-emerald-50 border-2 border-emerald-300 text-emerald-900 animate-bounce";
+                scoreBadge.className = "text-4xl font-black text-emerald-500";
+                feedbackText.innerText = "Quá đỉnh luôn! Chuẩn giọng Mỹ rồi nè! 🎉";
+            } else if (score >= 50) {
+                resultBox.className = "p-4 rounded-2xl text-center bg-amber-50 border-2 border-amber-300 text-amber-900";
+                scoreBadge.className = "text-4xl font-black text-amber-500";
+                feedbackText.innerText = "Khá lắm! Bạn chỉnh phát âm từ khoá tí xíu nữa nha! 🧸";
+            } else {
+                resultBox.className = "p-4 rounded-2xl text-center bg-rose-50 border-2 border-rose-200 text-rose-900";
+                scoreBadge.className = "text-4xl font-black text-rose-500";
+                feedbackText.innerText = "Chưa đúng lắm rồi, nghe thử câu mẫu xem sao nha! 💕";
+            }
+
+            totalScore += score;
+            completedCount++;
+            document.getElementById('avg-score').innerText = Math.round(totalScore / completedCount);
+        }
+
+        // 7. Chuyển đổi nội dung và ảnh minh họa Pastel theo từ khóa (Unsplash API)
+        function selectSentence(index) {
+            currentIndex = index;
+            document.getElementById('result-box').classList.add('hidden');
+            document.getElementById('audio-playback-zone').classList.add('hidden');
+            
+            const current = sentences[currentIndex];
+            document.getElementById('target-sentence').innerText = current.text;
+            document.getElementById('translation').innerText = current.trans;
+            document.getElementById('part-badge').innerText = current.part;
+
+            const imgLoader = document.getElementById('img-loader');
+            const imgElement = document.getElementById('illustration-img');
+            
+            imgLoader.classList.remove('hidden');
+            imgElement.classList.add('opacity-0');
+
+            // Lấy ảnh từ Unsplash lọc theo phong cách tối giản/pastel tươi sáng
+            imgElement.src = `https://images.unsplash.com/featured/800x400?${current.keyword},bright,pastel`;
+            
+            imgElement.onload = () => {
+                imgLoader.classList.add('hidden');
+                imgElement.classList.remove('opacity-0');
+            };
+
+            renderPlaylist();
+        }
+
+        // 8. Xuất danh sách bài học ra Sidebar trái
+        function renderPlaylist() {
+            const playlist = document.getElementById('playlist');
+            playlist.innerHTML = "";
+            
+            sentences.forEach((item, index) => {
+                const button = document.createElement('button');
+                let isSelected = index === currentIndex;
+                
+                button.className = `w-full text-left p-3 rounded-2xl text-xs font-semibold transition-all flex flex-col gap-1 border-2 text-left cursor-pointer ${
+                    isSelected 
+                    ? 'bg-[#FEF08A] border-[#EAB308] text-[#854d0e] font-bold shadow-xs' 
+                    : 'bg-white border-slate-100 hover:bg-[#FEFCE8] text-slate-500'
+                }`;
+                
+                button.onclick = () => selectSentence(index);
+
+                let badgeColor = "text-amber-600 bg-amber-50";
+                if(item.part.includes("Sentences")) badgeColor = "text-indigo-600 bg-indigo-50";
+
+                button.innerHTML = `
+                    <div class="flex flex-col gap-0.5 w-full">
+                        <span class="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-md w-fit font-bold ${badgeColor}">${item.part}</span>
+                        <span class="truncate max-w-[220px] font-bold text-sm mt-1">${item.text}</span>
+                    </div>
+                `;
+                playlist.appendChild(button);
+            });
+        }
+
+        function nextSentence() { if (currentIndex < sentences.length - 1) selectSentence(currentIndex + 1); }
+        function prevSentence() { if (currentIndex > 0) selectSentence(currentIndex - 1); }
+
+        window.onload = () => {
+            selectSentence(0);
+            if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = renderPlaylist;
+            }
+        };
+    </script>
+</body>
+</html>
